@@ -1,0 +1,21 @@
+[package]
+name = "azw2epub"
+version = "0.1.0"
+edition = "2021"
+description = "Convert Kindle AZW and AZW3 ebooks to EPUB"
+license = "MIT"
+
+[features]
+default = ["sentry"]
+# Error and performance monitoring; the only thing that needs dependencies.
+sentry = ["dep:sentry"]
+
+[dependencies]
+sentry = { version = "0.49", optional = true, default-features = false, features = ["backtrace", "contexts", "panic", "ureq", "rustls"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# Keep function names, for readable stack traces in Sentry.
+strip = "debuginfo"
