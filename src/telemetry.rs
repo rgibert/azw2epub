@@ -43,6 +43,12 @@ mod imp {
             eprintln!("warning: Sentry is disabled: invalid DSN: {e}");
             return Guard(None);
         }
+        // The transport uses the process-wide TLS provider, and there is no
+        // default one. This only fails if one is already installed. ring is
+        // deprecated for its lack of post-quantum key exchange, but aws-lc
+        // aborts where getrandom fails (see Cargo.toml).
+        #[allow(deprecated)]
+        let _ = rustls::crypto::ring::default_provider().install_default();
         let sample_rate = std::env::var("SENTRY_TRACES_SAMPLE_RATE")
             .ok()
             .and_then(|v| v.parse().ok())
