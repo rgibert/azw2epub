@@ -8,10 +8,15 @@ license = "MIT"
 [features]
 default = ["sentry"]
 # Error and performance monitoring; the only thing that needs dependencies.
-sentry = ["dep:sentry"]
+sentry = ["dep:sentry", "dep:rustls", "dep:ureq"]
 
 [dependencies]
-sentry = { version = "0.49", optional = true, default-features = false, features = ["backtrace", "contexts", "panic", "ureq", "rustls"] }
+sentry = { version = "0.49", optional = true, default-features = false, features = ["backtrace", "contexts", "panic", "ureq"] }
+# TLS for Sentry's ureq transport. Not through Sentry's own "rustls" feature:
+# that uses aws-lc, which aborts in musl builds if the getrandom system call
+# fails (Linux before 3.17, some sandboxes). ring reads /dev/urandom instead.
+ureq = { version = "3", optional = true, default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std", "tls12"] }
 
 [profile.release]
 opt-level = 3

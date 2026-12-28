@@ -69,11 +69,15 @@ A C compiler is needed for Sentry's TLS library.
 ```sh
 cargo test
 tests/run.sh target/release/azw2epub
+tests/no_getrandom.sh target/x86_64-unknown-linux-musl/release/azw2epub
 ```
 
 The second command generates synthetic books covering each format, compression
 type and encoding, converts them, and checks the EPUB structure, links, text,
 images and fonts. It needs Python 3.
+
+The third checks that sending reports doesn't crash on systems without the
+`getrandom` system call. It also needs `strace` and `openssl`.
 
 ## Releases
 
